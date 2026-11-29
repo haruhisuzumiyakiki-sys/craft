@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DuoCraft 2.0</title>
+  <style>
+    :root {
+      --bg: #0c0a14;
+      --surface: #141122;
+      --surface-2: #1e1933;
+      --border: #2e264d;
+      --text: #f5f3ff;
+      --muted: #9e96bd;
+      --accent: #7c3aed;
+      --accent-2: #a855f7;
+      --grad: linear-gradient(135deg, #7c3aed, #a855f7);
+    }
+    body.theme-shimmer {
+      --bg: #100922;
+      --surface: #191036;
+      --surface-2: #271952;
+      --border: #4a318f;
+      --text: #fdf7ff;
+      --muted: #c8b7f5;
+      --accent: #d946ef;
+      --accent-2: #38bdf8;
+      --grad: linear-gradient(135deg, #7c3aed, #ec4899, #22d3ee);
+    }
+    body.theme-cats {
+      --bg: #1b0f1d;
+      --surface: #27152a;
+      --surface-2: #391e3e;
+      --border: #5c3163;
+      --text: #fff5fb;
+      --muted: #e3b3d6;
+      --accent: #ec4899;
+      --accent-2: #f472b6;
+      --grad: linear-gradient(135deg, #ec4899, #f472b6, #c084fc);
+    }
+    body.aura-on .btn-primary,
+    body.aura-on .nav-btn.active {
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.45);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .app { display: flex; flex-direction: column; height: 100dvh; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 38px; height: 38px; border-radius: 12px; background: var(--grad);
+      display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 16px;
+    }
+    .title-row { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; }
+    .ver-badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 7px;
+      background: var(--surface-2); color: var(--accent-2); border: 1px solid var(--border);
+    }
+    .cloud-status { font-size: 11px; color: #34d399; font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 11px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary { background: var(--grad); color: #fff; border: none; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); display: grid; place-items: center;
+      cursor: pointer; font-size: 14px; font-weight: 700;
+    }
+    .content { flex: 1; overflow-y: auto; padding: 12px 14px 84px; display: flex; flex-direction: column; gap: 12px; }
+    .view { display: none; flex-direction: column; gap: 12px; }
+    .view.active { display: flex; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .sec-label { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); text-transform: uppercase; }
+    select, .input {
+      width: 100%; padding: 9px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tree-item {
+      padding: 9px 11px; border-radius: 11px; border: 1px solid transparent;
+      background: var(--surface-2); display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; font-size: 13px;
+    }
+    .tree-item.active { border-color: var(--accent-2); background: rgba(124, 58, 237, 0.2); font-weight: 700; }
+    .editor-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); flex-wrap: wrap;
+    }
+    textarea.code-area {
+      width: 100%; min-height: 340px; flex: 1; padding: 12px; border-radius: 14px;
+      border: 1px solid var(--border); background: #090711; color: #f5f3ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.5; resize: vertical;
+    }
+    .phone-frame {
+      margin: 0 auto; width: 100%; max-width: 390px; border-radius: 28px;
+      border: 6px solid #26213b; background: #090711; overflow: hidden; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    iframe.preview-box { width: 100%; height: 470px; border: 0; display: block; background: #12101f; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; position: relative;
+    }
+    .nav-btn.active { color: var(--accent-2); }
+    .dot-badge { width: 8px; height: 8px; border-radius: 999px; background: #f43f5e; position: absolute; top: 9px; right: 26%; display: none; }
+    .dot-badge.show { display: block; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(4, 3, 10, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 70;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px; max-height: 88dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 5px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .palette-row {
+      padding: 9px 11px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; cursor: pointer; font-size: 12px;
+    }
+    .palette-row.active { border-color: var(--accent-2); }
+    .swatch { width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; }
+    .toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%);
+      background: var(--surface-2); border: 1px solid var(--accent-2); color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      display: none; z-index: 95; max-width: 92vw; text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body class="theme-minimal">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="logo-box">DC</div>
+        <div>
+          <div class="title-row">
+            <span>DuoCraft</span>
+            <span class="ver-badge">2.0</span>
+          </div>
+          <div id="cloudIndicator" class="cloud-status">● Облако ОК • <span id="roomCodeTop">LOVE26</span></div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="buildApkBtn" class="btn btn-primary" type="button">📦 Собрать APK</button>
+        <button id="openRoomBtn" class="icon-btn" title="Комната и профиль" type="button">⚡</button>
+        <button id="openThemeBtn" class="icon-btn" title="Оформление" type="button">🎨</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="view-files" class="view active">
+        <div class="card">
+          <div class="row-between">
+            <span class="sec-label">МОИ ПРОЕКТЫ</span>
+            <button id="newProjectBtn" class="btn btn-primary" style="padding:5px 10px;" type="button">+ Новый</button>
+          </div>
+          <div class="row-between">
+            <select id="projectSelect"></select>
+            <button id="renameProjectBtn" class="icon-btn" title="Переименовать" type="button">✎</button>
+            <button id="deleteProjectBtn" class="icon-btn" title="Удалить проект" type="button">🗑</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <span class="sec-label">ФАЙЛЫ</span>
+            <span id="pathLabel" style="font-size:12px;color:var(--muted);">в корень /</span>
+          </div>
+          <div class="grid-3">
+            <button id="openFolderModalBtn" class="btn" type="button">📁 Папка</button>
+            <button id="openFileModalBtn" class="btn" type="button">📄 Файл</button>
+            <button id="uploadBtn" class="btn" type="button">📎 Загрузить</button>
+          </div>
+          <input id="uploadInput" type="file" multiple accept=".zip,application/zip,.html,.htm,.css,.js,.json,.txt,.svg,.png,.jpg,.jpeg,.webp,.mp3,.wav" style="display:none;" />
+          <input id="fileSearchInput" class="input" type="text" placeholder="Поиск файла (Ctrl+K)..." />
+
+          <div class="card" style="padding:10px;background:rgba(10,8,18,0.55);">
+            <div class="row-between">
+              <span style="font-weight:700;font-size:13px;">🏠 Корень проекта</span>
+              <span style="font-size:12px;color:var(--muted);">/</span>
+            </div>
+            <div id="fileTreeList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="row-between" style="font-size:12px;color:var(--muted);">
+            <span id="fileCountLabel">3 файл(ов)</span>
+            <span id="syncModeLabel">Синхр: LOVE26</span>
+          </div>
+        </div>
+
+        <button id="sendPartnerBtn" class="btn btn-primary" style="padding:12px;font-size:14px;" type="button">🚀 Отправить партнёру</button>
+        <div class="row-between">
+          <button id="exportHtmlBtn" class="btn" style="flex:1;padding:11px;" type="button">⬇ 1 файл HTML</button>
+          <button id="openReviewsFromFilesBtn" class="btn" type="button">✉ <span id="reviewCounterFiles">0</span></button>
+        </div>
+      </section>
+
+      <section id="view-code" class="view">
+        <div class="editor-toolbar">
+          <strong id="editorFileTitle" style="font-size:13px;">index.html</strong>
+          <div class="row-between" style="gap:6px;">
+            <button id="clearCodeBtn" class="btn" style="padding:5px 9px;border-color:#ef4444;color:#fca5a5;" type="button">🧹 Стереть код</button>
+            <button id="runCodeBtn" class="btn btn-primary" style="padding:5px 10px;" type="button">▶ Превью</button>
+          </div>
+        </div>
+        <textarea id="codeEditor" class="code-area" spellcheck="false"></textarea>
+        <div class="row-between" style="font-size:12px;color:var(--muted);">
+          <span id="cursorPosLabel">Стр 1, Кол 1</span>
+          <span id="statsLabel">0 стр • 0 Б</span>
+        </div>
+      </section>
+
+      <section id="view-preview" class="view">
+        <div class="card">
+          <div class="row-between">
+            <strong style="font-size:14px;">Живое превью</strong>
+            <div class="row-between" style="gap:6px;">
+              <button id="refreshPreviewBtn" class="btn" style="padding:5px 10px;" type="button">↻ Обновить</button>
+              <button id="fullscreenPreviewBtn" class="btn" style="padding:5px 10px;" type="button">⛶ Во весь экран</button>
+            </div>
+          </div>
+        </div>
+        <div class="phone-frame">
+          <iframe id="previewFrame" class="preview-box" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+        </div>
+      </section>
+
+      <section id="view-partner" class="view">
+        <div class="card">
+          <div class="row-between">
+            <div>
+              <div id="partnerProjTitle" style="font-weight:800;font-size:15px;">Котик Мурчик</div>
+              <div id="partnerProjMeta" style="font-size:12px;color:var(--muted);">От Кристина • комната LOVE26</div>
+            </div>
+            <div class="row-between" style="gap:6px;">
+              <button id="syncPartnerNowBtn" class="icon-btn" title="Обновить из комнаты" type="button">↻</button>
+              <button id="copyPartnerToMineBtn" class="btn" style="padding:6px 10px;" type="button">+ В мои</button>
+              <button id="openReviewModalBtn" class="btn btn-primary" style="padding:6px 10px;" type="button">★ Отзыв</button>
+            </div>
+          </div>
+        </div>
+        <div class="phone-frame">
+          <iframe id="partnerFrame" class="preview-box" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-nav="files" type="button"><span>📁</span><span>Файлы</span></button>
+      <button class="nav-btn" data-nav="code" type="button"><span>✏</span><span>Код</span></button>
+      <button class="nav-btn" data-nav="preview" type="button"><span>📱</span><span>Превью</span></button>
+      <button class="nav-btn" data-nav="partner" type="button">
+        <span id="partnerDot" class="dot-badge"></span>
+        <span>💖</span><span>Партнёр</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="roomModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div>
+          <div style="font-weight:800;font-size:16px;">DuoCraft 2.0 — Парная студия</div>
+          <div style="font-size:12px;color:var(--muted);">Синхронизация ПК + телефон и обмен по коду комнаты</div>
+        </div>
+        <button class="icon-btn close-modal" data-close="roomModal" type="button">✕</button>
+      </div>
+      <div class="sec-label">Выберите профиль</div>
+      <div class="grid-3" style="grid-template-columns:1fr 1fr;">
+        <button class="btn role-choice" data-role="⚡ Антон" type="button">⚡ Антон<br><span style="font-size:11px;font-weight:400;color:var(--muted);">ПК и телефон</span></button>
+        <button class="btn role-choice" data-role="🐾 Кристина" type="button">🐾 Кристина<br><span style="font-size:11px;font-weight:400;color:var(--muted);">Дизайн и мур</span></button>
+      </div>
+      <div class="sec-label">Код вашей общей комнаты</div>
+      <div class="row-between">
+        <input id="roomCodeInput" class="input" type="text" placeholder="LOVE26" maxlength="16" />
+        <button id="genRoomCodeBtn" class="btn" type="button">🎲 Новый</button>
+      </div>
+      <div class="sec-label">Свой Firebase Realtime Database URL (опционально)</div>
+      <input id="firebaseUrlInput" class="input" type="url" placeholder="https://your-db.firebaseio.com" />
+      <button id="saveRoomBtn" class="btn btn-primary" style="padding:11px;" type="button">Войти и синхронизировать</button>
+    </div>
+  </div>
+
+  <div id="themeModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div>
+          <div style="font-weight:800;font-size:16px;">Оформление</div>
+          <div id="themeProfileSub" style="font-size:12px;color:var(--muted);">Личная тема для профиля «Антон»</div>
+        </div>
+        <button class="icon-btn close-modal" data-close="themeModal" type="button">✕</button>
+      </div>
+      <div class="sec-label">Готовые стили</div>
+      <div class="grid-3">
+        <button class="btn style-choice" data-style="minimal" type="button">🖤<br>Минимализм</button>
+        <button class="btn style-choice" data-style="shimmer" type="button">🌈<br>Переливы</button>
+        <button class="btn style-choice" data-style="cats" type="button">🐾<br>Мур-котики</button>
+      </div>
+      <div class="sec-label">Палитра «Переливов»</div>
+      <div id="paletteList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="row-between" style="padding:10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);">
+        <div>
+          <div style="font-weight:700;font-size:13px;">Переливающийся цвет и свечение</div>
+          <div style="font-size:11px;color:var(--muted);">Анимированные рамки, кнопки и аура</div>
+        </div>
+        <input id="auraToggle" type="checkbox" style="width:20px;height:20px;" />
+      </div>
+    </div>
+  </div>
+
+  <div id="folderModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Новая папка</div>
+        <button class="icon-btn close-modal" data-close="folderModal" type="button">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">Например: css, js, img, audio, video, fonts</div>
+      <input id="folderNameInput" class="input" type="text" placeholder="audio" />
+      <div class="chips" id="folderChips"></div>
+      <div class="row-between" style="justify-content:flex-end;">
+        <button class="btn close-modal" data-close="folderModal" type="button">Отмена</button>
+        <button id="createFolderConfirmBtn" class="btn btn-primary" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="fileModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Новый файл</div>
+        <button class="icon-btn close-modal" data-close="fileModal" type="button">✕</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">В корне проекта</div>
+      <input id="fileNameInput" class="input" type="text" placeholder="style.css" />
+      <div class="chips" id="fileChips"></div>
+      <div class="row-between" style="justify-content:flex-end;">
+        <button class="btn close-modal" data-close="fileModal" type="button">Отмена</button>
+        <button id="createFileConfirmBtn" class="btn btn-primary" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="reviewModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Реакции и отзывы</div>
+        <button class="icon-btn close-modal" data-close="reviewModal" type="button">✕</button>
+      </div>
+      <div class="sec-label">Быстрые реакции</div>
+      <div class="grid-3" style="grid-template-columns:repeat(5, 1fr);" id="reactionsGrid"></div>
+      <div class="row-between">
+        <span style="font-size:13px;font-weight:700;">Оценка проекту:</span>
+        <div id="starsBar" style="display:flex;gap:4px;font-size:20px;cursor:pointer;"></div>
+      </div>
+      <div class="row-between">
+        <input id="reviewCommentInput" class="input" type="text" placeholder="Напишите комментарий или отзыв" />
+        <button id="sendReviewBtn" class="btn btn-primary" type="button">Отправить</button>
+      </div>
+      <div id="reviewsList" style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal-bg">
+    <div class="modal-card">
+      <div class="row-between">
+        <div style="font-weight:800;font-size:16px;">Сохранение HTML-файла</div>
+        <button class="icon-btn close-modal" data-close="exportModal" type="button">✕</button>
+      </div>
+      <div id="exportStatusText" style="font-size:12px;color:var(--muted);"></div>
+      <a id="directDownloadLink" class="btn btn-primary" style="text-align:center;text-decoration:none;padding:11px;" download="duocraft_project.html">⬇ Прямое скачивание файла</a>
+      <button id="nativeShareExportBtn" class="btn" style="padding:10p
