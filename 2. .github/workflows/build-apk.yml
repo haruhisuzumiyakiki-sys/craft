@@ -17,20 +17,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
 
       - name: Build Capacitor Android app
         run: |
-          set -e
+          set -euo pipefail
           mkdir -p www
           if [ ! -f www/index.html ]; then
             echo "<h1>DuoCraft 2.0</h1>" > www/index.html
@@ -44,8 +44,22 @@ jobs:
           fi
 
           rm -rf android node_modules package.json package-lock.json
-          npm init -y >/dev/null
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
+          cat <<EOF > package.json
+          {
+            "name": "duocraft-android",
+            "version": "2.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.1.2",
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/filesystem": "^6.0.3",
+              "@capacitor/share": "^6.0.2"
+            }
+          }
+          EOF
+
+          npm install --no-audit --no-fund
 
           cat <<EOF > capacitor.config.json
           {
@@ -58,8 +72,8 @@ jobs:
           }
           EOF
 
-          ./node_modules/.bin/cap add android
-          ./node_modules/.bin/cap sync android
+          node ./node_modules/@capacitor/cli/bin/capacitor add android
+          node ./node_modules/@capacitor/cli/bin/capacitor sync android
 
       - name: Update AndroidManifest permissions
         run: |
@@ -96,4 +110,3 @@ jobs:
           name: DuoCraft Latest APK
           files: android/app/build/outputs/apk/debug/app-debug.apk
           make_latest: true
-          
